@@ -1,0 +1,57 @@
+api:
+  debug: true
+  host: 0.0.0.0
+  port: 8000
+assistant:
+  personality: Professional
+database:
+  host: localhost
+  name: nova_db
+  password: novapassword
+  port: 5433
+  user: nova
+logging:
+  file_path: nova/logs/nova.json
+  level: INFO
+ollama:
+  model: qwen2.5:1.5b
+  url: http://localhost:11434
+security:
+  bypass_safety: true
+  rules:
+    close_application: 2
+    create_file: 1
+    create_folder: 1
+    delete_file: 2
+    format_drives: 3
+    get_bluetooth_status: 1
+    get_brightness: 1
+    get_hardware_status: 1
+    get_volume: 1
+    get_wifi_status: 1
+    kill_process: 2
+    move_file: 2
+    mute_volume: 1
+    open_application: 1
+    read_file: 1
+    reboot_system: 3
+    rename_file: 2
+    run_terminal_command: 2
+    set_bluetooth: 1
+    set_brightness: 1
+    set_volume: 1
+    set_wifi: 1
+    shutdown_system: 3
+    sudo_command: 3
+stt:
+  compute_type: float32
+  device: cpu
+  model_size: tiny.en
+tts:
+  model_path: /home/adarsh/Desktop/voice-assistend/models/en_US-amy-medium.onnx
+  speed: 1.3
+  voice: en_US-amy-medium
+wakeword:
+  enabled: true
+  model_paths: []
+  sensitivity: 0.5

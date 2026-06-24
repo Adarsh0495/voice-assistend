@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nova_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nova
+      POSTGRES_PASSWORD: novapassword
+      POSTGRES_DB: nova_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: nova_ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  ollama-model-puller:
+    image: alpine:latest
+    container_name: nova_model_puller
+    depends_on:
+      - ollama
+    entrypoint: >
+      sh -c "
+      apk add --no-cache curl &&
+      echo 'Waiting for Ollama API to be ready...' &&
+      until curl -s http://ollama:11434/ > /dev/null; do sleep 2; done &&
+      echo 'Ollama ready! Pulling qwen2.5-coder:latest model...' &&
+      curl -X POST http://ollama:11434/api/pull -d '{\"name\": \"qwen2.5-coder:latest\"}' &&
+      echo 'Qwen model pulled successfully!'
+      "
+
+  nova-api:
+    build:
+      context: .
+      dockerfile: nova/docker/Dockerfile.api
+    container_name: nova_api_server
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - ollama
+    ports:
+      - "8000:8000"
+    environment:
+      - NOVA_CONFIG_PATH=/app/nova/config/config.yaml
+      - NOVA_MIC_ENABLED=0 # Disable microphone inside container to avoid hardware locking; run on host for voice loop
+      - DISPLAY=${DISPLAY:-:0}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /var/run/dbus:/var/run/dbus
+      - ./models:/app/models
+
+volumes:
+  postgres_data:
+  ollama_data:
